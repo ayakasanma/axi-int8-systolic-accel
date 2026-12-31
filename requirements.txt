@@ -1,0 +1,7 @@
+# Pinned Python dependencies for the cocotb verification environment (Python 3.12).
+cocotb==2.1.0
+cocotb-bus==0.3.0
+cocotbext-axi==0.1.28
+numpy==2.6.0
+pytest==9.2.0
+pyuvm==5.0.0

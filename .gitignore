@@ -1,0 +1,47 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Simulation artefacts
+sim_build/
+results.xml
+*.vcd
+*.fst
+*.fst.hier
+*.ghw
+coverage.dat
+obj_dir/
+
+# Formal (SymbiYosys creates <name>/ or <name>_<task>/ run dirs)
+formal/**/*_prf/
+formal/**/*_cvr/
+formal/**/*_bmc/
+formal/**/*_prove/
+formal/**/*_cover/
+formal/build/
+
+# Build / flow outputs
+build/
+flow/**/runs/
+flow/**/results/
+flow/**/reports/
+flow/**/logs/
+flow/**/objects/
+flow/**/work/
+flow/**/WORK/
+flow/**/*.log
+flow/**/*.svf
+flow/**/alib-52/
+flow/**/command.log
+flow/**/default.svf
+**/runs/**/*.log
+**/run/**/*.log
+
+# Editors / OS
+*.swp
+*~
+.DS_Store
+.vscode/
+.idea/
