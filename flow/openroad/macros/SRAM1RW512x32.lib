@@ -1,0 +1,273 @@
+/*
+ * Synthetic 45nm Liberty timing model for SRAM1RW512x32 (512 x 32 = 16 Kb)
+ * Open-Source PDK Shadow Flow (Nangate45 typical corner: 1.10V, 25C).
+ * Units and slew thresholds match NangateOpenCellLibrary_typical.lib verbatim.
+ *
+ * HONESTY NOTICE (Decision D15):
+ *   Synthetic open-PDK SRAM timing model (~0.80 ns clk-to-q, 0.25 ns setup,
+ *   0.10 ns hold) — NOT a SAED32 commercial memory compiler .lib/.db.
+ */
+library (SRAM1RW512x32) {
+  technology (cmos);
+  delay_model : table_lookup;
+  revision : 1.0;
+  comment : "Synthetic 16Kb 512x32 SP-SRAM for Nangate45 OpenROAD Shadow Flow";
+
+  /* Units — identical to NangateOpenCellLibrary_typical.lib */
+  time_unit               : "1ns";
+  leakage_power_unit      : "1nW";
+  voltage_unit            : "1V";
+  current_unit            : "1mA";
+  pulling_resistance_unit : "1kohm";
+  capacitive_load_unit      (1,ff);
+
+  nom_process     : 1.00;
+  nom_temperature : 25.00;
+  nom_voltage     : 1.10;
+
+  voltage_map (VDD, 1.10);
+  voltage_map (VSS, 0.00);
+
+  operating_conditions (typical) {
+    process     : 1.00;
+    voltage     : 1.10;
+    temperature : 25.00;
+    tree_type   : balanced_tree;
+  }
+  default_operating_conditions : typical;
+
+  /* Thresholds — identical to NangateOpenCellLibrary_typical.lib */
+  slew_lower_threshold_pct_fall : 30.00;
+  slew_lower_threshold_pct_rise : 30.00;
+  slew_upper_threshold_pct_fall : 70.00;
+  slew_upper_threshold_pct_rise : 70.00;
+  slew_derate_from_library      : 1.00;
+  input_threshold_pct_fall      : 50.00;
+  input_threshold_pct_rise      : 50.00;
+  output_threshold_pct_fall     : 50.00;
+  output_threshold_pct_rise     : 50.00;
+
+  default_cell_leakage_power    : 0.00;
+  default_leakage_power_density : 0.00;
+  default_fanout_load           : 1.00;
+  default_inout_pin_cap         : 1.00;
+  default_input_pin_cap         : 1.00;
+  default_output_pin_cap        : 0.00;
+  default_max_transition        : 0.25;
+
+  library_features (report_delay_calculation, report_power_calculation);
+
+  lu_table_template (SRAM1RW512x32_out_delay_tpl) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0.020, 0.100, 0.250");
+    index_2 ("5.000, 50.000, 200.000");
+  }
+
+  lu_table_template (SRAM1RW512x32_constraint_tpl) {
+    variable_1 : related_pin_transition;
+    variable_2 : constrained_pin_transition;
+    index_1 ("0.020, 0.100, 0.250");
+    index_2 ("0.020, 0.100, 0.250");
+  }
+
+  type (SRAM1RW512x32_DATA) {
+    base_type : array;
+    data_type : bit;
+    bit_width : 32;
+    bit_from  : 31;
+    bit_to    : 0;
+    downto    : true;
+  }
+
+  type (SRAM1RW512x32_ADDR) {
+    base_type : array;
+    data_type : bit;
+    bit_width : 9;
+    bit_from  : 8;
+    bit_to    : 0;
+    downto    : true;
+  }
+
+  cell (SRAM1RW512x32) {
+    area : 12736.080;
+    dont_touch : true;
+    dont_use : true;
+    interface_timing : true;
+    cell_leakage_power : 420000.0;
+
+    pg_pin (VDD) {
+      voltage_name : VDD;
+      pg_type      : primary_power;
+    }
+    pg_pin (VSS) {
+      voltage_name : VSS;
+      pg_type      : primary_ground;
+    }
+
+    memory () {
+      type          : ram;
+      address_width : 9;
+      word_width    : 32;
+    }
+
+    pin (CE) {
+      direction        : input;
+      capacitance      : 28.000;
+      clock            : true;
+      min_period       : 1.000;
+      max_transition   : 0.250;
+      related_power_pin  : VDD;
+      related_ground_pin : VSS;
+    }
+
+    pin (CSB) {
+      direction          : input;
+      capacitance        : 5.000;
+      related_power_pin  : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "CE";
+        timing_type : setup_rising;
+        rise_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.240, 0.250, 0.270", "0.245, 0.255, 0.275", "0.255, 0.265, 0.285");
+        }
+        fall_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.240, 0.250, 0.270", "0.245, 0.255, 0.275", "0.255, 0.265, 0.285");
+        }
+      }
+      timing () {
+        related_pin : "CE";
+        timing_type : hold_rising;
+        rise_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.090, 0.095, 0.105", "0.095, 0.100, 0.110", "0.105, 0.110, 0.120");
+        }
+        fall_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.090, 0.095, 0.105", "0.095, 0.100, 0.110", "0.105, 0.110, 0.120");
+        }
+      }
+    }
+
+    pin (WEB) {
+      direction          : input;
+      capacitance        : 5.000;
+      related_power_pin  : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "CE";
+        timing_type : setup_rising;
+        rise_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.240, 0.250, 0.270", "0.245, 0.255, 0.275", "0.255, 0.265, 0.285");
+        }
+        fall_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.240, 0.250, 0.270", "0.245, 0.255, 0.275", "0.255, 0.265, 0.285");
+        }
+      }
+      timing () {
+        related_pin : "CE";
+        timing_type : hold_rising;
+        rise_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.090, 0.095, 0.105", "0.095, 0.100, 0.110", "0.105, 0.110, 0.120");
+        }
+        fall_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.090, 0.095, 0.105", "0.095, 0.100, 0.110", "0.105, 0.110, 0.120");
+        }
+      }
+    }
+
+    pin (OEB) {
+      direction          : input;
+      capacitance        : 4.000;
+      related_power_pin  : VDD;
+      related_ground_pin : VSS;
+    }
+
+    bus (A) {
+      bus_type           : SRAM1RW512x32_ADDR;
+      direction          : input;
+      capacitance        : 5.000;
+      related_power_pin  : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "CE";
+        timing_type : setup_rising;
+        rise_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.250, 0.260, 0.280", "0.255, 0.265, 0.285", "0.265, 0.275, 0.295");
+        }
+        fall_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.250, 0.260, 0.280", "0.255, 0.265, 0.285", "0.265, 0.275, 0.295");
+        }
+      }
+      timing () {
+        related_pin : "CE";
+        timing_type : hold_rising;
+        rise_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.090, 0.095, 0.105", "0.095, 0.100, 0.110", "0.105, 0.110, 0.120");
+        }
+        fall_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.090, 0.095, 0.105", "0.095, 0.100, 0.110", "0.105, 0.110, 0.120");
+        }
+      }
+    }
+
+    bus (I) {
+      bus_type           : SRAM1RW512x32_DATA;
+      direction          : input;
+      capacitance        : 5.000;
+      related_power_pin  : VDD;
+      related_ground_pin : VSS;
+      memory_write () {
+        address    : A;
+        clocked_on : "CE";
+      }
+      timing () {
+        related_pin : "CE";
+        timing_type : setup_rising;
+        rise_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.240, 0.250, 0.270", "0.245, 0.255, 0.275", "0.255, 0.265, 0.285");
+        }
+        fall_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.240, 0.250, 0.270", "0.245, 0.255, 0.275", "0.255, 0.265, 0.285");
+        }
+      }
+      timing () {
+        related_pin : "CE";
+        timing_type : hold_rising;
+        rise_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.090, 0.095, 0.105", "0.095, 0.100, 0.110", "0.105, 0.110, 0.120");
+        }
+        fall_constraint (SRAM1RW512x32_constraint_tpl) {
+          values ("0.090, 0.095, 0.105", "0.095, 0.100, 0.110", "0.105, 0.110, 0.120");
+        }
+      }
+    }
+
+    bus (O) {
+      bus_type           : SRAM1RW512x32_DATA;
+      direction          : output;
+      max_capacitance    : 350.000;
+      related_power_pin  : VDD;
+      related_ground_pin : VSS;
+      memory_read () {
+        address : A;
+      }
+      timing () {
+        related_pin  : "CE";
+        timing_type  : rising_edge;
+        timing_sense : non_unate;
+        cell_rise (SRAM1RW512x32_out_delay_tpl) {
+          values ("0.740, 0.820, 0.980", "0.760, 0.840, 1.000", "0.790, 0.870, 1.040");
+        }
+        cell_fall (SRAM1RW512x32_out_delay_tpl) {
+          values ("0.740, 0.820, 0.980", "0.760, 0.840, 1.000", "0.790, 0.870, 1.040");
+        }
+        rise_transition (SRAM1RW512x32_out_delay_tpl) {
+          values ("0.025, 0.075, 0.190", "0.030, 0.080, 0.200", "0.035, 0.085, 0.215");
+        }
+        fall_transition (SRAM1RW512x32_out_delay_tpl) {
+          values ("0.025, 0.075, 0.190", "0.030, 0.080, 0.200", "0.035, 0.085, 0.215");
+        }
+      }
+    }
+  }
+}

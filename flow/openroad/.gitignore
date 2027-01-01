@@ -1,0 +1,15 @@
+# OpenROAD Shadow Flow generated build artifacts (large netlists, ODB, DEF, SPEF, GDS, logs)
+build/
+*.log
+*.rdb
+*.rpt
+*.odb
+*.def
+*.spef
+*.gds
+
+# Allow tracking the tiny Python-generated synthetic open-PDK SRAM1RW512x32 abstracts
+!macros/SRAM1RW512x32.lef
+!macros/SRAM1RW512x32.lib
+!macros/SRAM1RW512x32.gds
+!macros/SRAM1RW512x32_bb.sv
