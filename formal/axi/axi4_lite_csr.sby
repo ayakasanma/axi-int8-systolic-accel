@@ -15,6 +15,7 @@ smtbmc yices
 read -formal axi4_lite_csr.sv
 read -formal axi4_lite_csr_formal.sv
 prep -top axi4_lite_csr_formal
+memory_map
 
 [files]
 ../../rtl/axi/axi4_lite_csr.sv

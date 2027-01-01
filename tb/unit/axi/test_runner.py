@@ -23,8 +23,6 @@ def test_tpu_bus_side():
     build_args = []
     if sim == "verilator":
         build_args = ["--assert", "-Wall"]
-    elif sim == "icarus":
-        build_args = ["-g2012"]
 
     build_dir = TB_DIR / f"sim_build_{sim}"
 
@@ -33,6 +31,7 @@ def test_tpu_bus_side():
         hdl_toplevel="tb_tpu_bus_side",
         build_dir=build_dir,
         build_args=build_args,
+        timescale=("1ns", "1ps"),
         always=True,
     )
 

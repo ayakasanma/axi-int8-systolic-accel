@@ -15,6 +15,7 @@ smtbmc yices
 read -formal axi4_dma.sv
 read -formal axi4_dma_formal.sv
 prep -top axi4_dma_formal
+memory_map
 
 [files]
 ../../rtl/axi/axi4_dma.sv

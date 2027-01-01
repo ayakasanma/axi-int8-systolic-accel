@@ -53,4 +53,5 @@ test-cdc: ## Run cocotb dual-clock unit + CDC_JITTER tests for CDC primitives (S
 
 clean-cdc:
 	@rm -rf $(ROOT)/formal/cdc/*_prove $(ROOT)/formal/cdc/*_cover \
-	        $(ROOT)/formal/cdc/*_bmc $(ROOT)/tb/unit/cdc/sim_build
+	        $(ROOT)/formal/cdc/*_bmc $(ROOT)/formal/cdc/*_formal \
+	        $(ROOT)/tb/unit/cdc/sim_build $(ROOT)/tb/unit/cdc/*.result.xml

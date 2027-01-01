@@ -54,6 +54,7 @@ def _run_cocotb(
         test_module=test_module,
         build_dir=build_dir,
         test_dir=TB_DIR,
+        results_xml=build_dir / "results.xml",
     )
 
 

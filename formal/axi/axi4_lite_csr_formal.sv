@@ -158,6 +158,8 @@ module axi4_lite_csr_formal (
   wire f_r_hs  = s_axil_rvalid  && s_axil_rready;
 
   wire f_wr_pair_done = (f_aw_pend || f_aw_hs) && (f_w_pend || f_w_hs);
+  wire f_ar_mapped    = ref_is_mapped(s_axil_araddr[11:2]);
+  wire f_aw_mapped    = ref_is_mapped(s_axil_awaddr[11:2]);
 
   always @(*) begin
     if (!f_past_valid) begin
@@ -234,7 +236,7 @@ module axi4_lite_csr_formal (
         // 3. Direct AR -> R mapping check (self-inductive in 1 step!)
         if ($past(f_ar_hs)) begin
           assert (s_axil_rvalid);
-          if (ref_is_mapped($past(s_axil_araddr[11:2]))) begin
+          if ($past(f_ar_mapped)) begin
             assert (s_axil_rresp == 2'b00);
           end else begin
             assert (s_axil_rresp == 2'b10);
@@ -245,7 +247,7 @@ module axi4_lite_csr_formal (
         // 4. Direct AW+W simultaneous or W-before-AW -> B mapping check (1-step inductive!)
         if ($past(f_aw_hs && (f_w_pend || f_w_hs))) begin
           assert (s_axil_bvalid);
-          assert (s_axil_bresp == (ref_is_mapped($past(s_axil_awaddr[11:2])) ? 2'b00 : 2'b10));
+          assert (s_axil_bresp == ($past(f_aw_mapped) ? 2'b00 : 2'b10));
         end
       end
 

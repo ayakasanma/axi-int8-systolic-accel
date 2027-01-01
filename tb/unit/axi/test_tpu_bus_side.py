@@ -270,7 +270,6 @@ class InFifoModel:
 
             wvalid = int(self.dut.in_wvalid.value)
             wready = int(self.dut.in_wready.value)
-            wdata = int(self.dut.in_wdata.value)
 
             # Credit gating guarantee: in_wready must always be 1 when DMA pushes
             assert not (wvalid and not wready), (
@@ -278,6 +277,7 @@ class InFifoModel:
             )
 
             if wvalid and wready:
+                wdata = int(self.dut.in_wdata.value)
                 self.queue.append(wdata)
                 self.wptr += 1
                 assert len(self.queue) <= self.depth, "IN FIFO overflow!"
@@ -1430,6 +1430,7 @@ async def test_back_to_back_busy_snapshot_and_reset(dut):
 
     # --- E27: Mid-job reset recovery ---
     env.ram.read_if.ar_channel.clear_pause_generator()
+    env.ram.read_if.ar_channel.pause = False
     assert await env.csr_write(REG_CTRL, 0x1) == AxiResp.OKAY
     # Wait until DMA is actively issuing reads
     for _ in range(20):
@@ -1467,3 +1468,73 @@ async def test_back_to_back_busy_snapshot_and_reset(dut):
         await RisingEdge(dut.aclk)
     assert (st & 0x7) == 0x2
     verify_dram_c(env.ram, M3, N3, 0xD000, 8, c3_b)
+
+
+# =============================================================================
+# TEST 12: Simultaneous Hardware IRQ Set vs Software W1C Clear Priority
+# =============================================================================
+@cocotb.test()
+async def test_irq_hw_set_priority_over_w1c(dut):
+    """Verify hw_set_done wins when software writes W1C=1 to IRQ_STATUS on the exact
+    same clock cycle that job_complete fires."""
+    env = BusSideEnv(dut)
+    await env.start()
+
+    assert await env.csr_write(REG_IRQ_EN, 0x1) == AxiResp.OKAY
+
+    # Job 1: finish normally and intentionally leave IRQ_STATUS.DONE == 1
+    a_b, w_b, b_b, c_b, c_w = populate_dram_matrices(
+        env.ram, 1, 1, 1, 0x1000, 8, 0x2000, 8, 0x3000, 0x4000, 8, seed=1201
+    )
+    await env.program_job(1, 1, 1, 0x1000, 8, 0x2000, 8, 0x3000, 0x4000, 8)
+    core1 = cocotb.start_soon(
+        env.run_stub_core({"dim_m": 1, "dim_n": 1, "dim_k": 1}, w_b, b_b, a_b, c_w)
+    )
+    assert await env.csr_write(REG_CTRL, 0x1) == AxiResp.OKAY
+    await core1
+    for _ in range(200):
+        if (await env.csr_read(REG_STATUS)) & 0x2:
+            break
+        await RisingEdge(dut.aclk)
+    assert await env.csr_read(REG_IRQ_STATUS) == 0x1
+    assert int(dut.irq.value) == 1
+
+    # Job 2: let DMA complete both read and write, then align done_valid with W1C write
+    assert await env.csr_write(REG_CTRL, 0x1) == AxiResp.OKAY
+    # Drain 3 IN FIFO words (W, Bias, A)
+    got = 0
+    while got < 3:
+        if env.in_fifo.count() > 0:
+            env.in_fifo.pop_word()
+            got += 1
+        await RisingEdge(dut.aclk)
+    # Push 1 OUT FIFO word (C) and wait for DMA write + B response to finish
+    env.out_fifo.push_word(c_w[0])
+    for _ in range(40):
+        await RisingEdge(dut.aclk)
+    # Job is now waiting SOLELY for done_valid! Align done_valid with the exact
+    # clock edge where wr_commit writes W1C=1 to IRQ_STATUS.
+    w1c_task = cocotb.start_soon(env.csr_write(REG_IRQ_STATUS, 0x1))
+    # Wait until AxiLiteMaster places AWVALID & WVALID on the bus (combinational before next posedge)
+    for _ in range(20):
+        await Timer(1, unit="ns")
+        if int(dut.s_axil_awvalid.value) and int(dut.s_axil_wvalid.value):
+            dut.done_data.value = encode_done_data(10, 8, 1)
+            dut.done_valid.value = 1
+            await RisingEdge(dut.aclk)
+            dut.done_valid.value = 0
+            break
+        await RisingEdge(dut.aclk)
+    else:
+        raise AssertionError("Failed to observe simultaneous AWVALID+WVALID for W1C")
+
+    resp = await w1c_task
+    assert resp == AxiResp.OKAY
+    await RisingEdge(dut.aclk)
+
+    # Hardware set MUST win over simultaneous software W1C!
+    st = await env.csr_read(REG_STATUS)
+    assert (st & 0x3) == 0x2, f"Expected DONE=1, BUSY=0; got STATUS=0x{st:08x}"
+    assert await env.csr_read(REG_IRQ_STATUS) == 0x1, "hw_set_done lost to simultaneous W1C!"
+    assert int(dut.irq.value) == 1
+

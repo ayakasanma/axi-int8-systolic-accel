@@ -683,9 +683,10 @@ module axi4_lite_csr #(
   always @(posedge aclk) begin
     f_csr_past_valid <= 1'b1;
     if (bus_rst_n) begin
-      // Channel FSM invariants (mutual exclusion)
+      // Channel & job-lifecycle FSM invariants
       assert (!(aw_captured_q && w_captured_q));
       assert (!(bvalid_q && (aw_captured_q || w_captured_q)));
+      assert (!(cfg_valid_q && (!status_busy_q || cfg_sent_q)));
       assert (irq == |(irq_status_q & irq_en_q));
 
       if (f_csr_past_valid && $past(bus_rst_n)) begin

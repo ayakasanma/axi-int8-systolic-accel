@@ -129,7 +129,8 @@ async def test_reset_fwft_full_empty_boundaries(dut):
     # Fill to exact DEPTH while rready=0, then attempt extra writes while full
     words = [((0xA500_0000_0000_0000 | i) & mask) for i in range(depth)]
     for idx, w in enumerate(words):
-        await ReadOnly()
+        if idx > 0:
+            await ReadOnly()
         check_w_invariants(dut, depth)
         assert int(dut.wready.value) == 1, f"Unexpected full at idx={idx}"
         await Timer(10, unit="ps")
@@ -162,8 +163,9 @@ async def test_reset_fwft_full_empty_boundaries(dut):
 
     # Drain all DEPTH words (sample FWFT rdata BEFORE each pop edge)
     popped = []
-    for _ in range(depth):
-        await ReadOnly()
+    for idx in range(depth):
+        if idx > 0:
+            await ReadOnly()
         assert int(dut.rvalid.value) == 1
         popped.append(int(dut.rdata.value))
         await Timer(10, unit="ps")
