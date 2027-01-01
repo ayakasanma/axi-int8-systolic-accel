@@ -6,7 +6,9 @@ __pycache__/
 
 # Simulation artefacts
 sim_build/
+sim_build*/
 results.xml
+*.result.xml
 *.vcd
 *.fst
 *.fst.hier
@@ -15,6 +17,7 @@ coverage.dat
 obj_dir/
 
 # Formal (SymbiYosys creates <name>/ or <name>_<task>/ run dirs)
+formal/*/*/
 formal/**/*_prf/
 formal/**/*_cvr/
 formal/**/*_bmc/

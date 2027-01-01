@@ -1,0 +1,117 @@
+# =============================================================================
+# flow/config/saed32_paths.tcl.example
+# Reference schema for auto-discovered SAED32 EDK collateral.
+#
+# DO NOT edit this example with licensed UIUC paths and commit it!
+# On the UIUC VM, run:
+#   bash flow/scripts/day0/day0_check.sh
+# which generates the git-ignored:
+#   flow/config/saed32_paths.tcl
+#   flow/config/saed32_paths.mk
+#   flow/reports/day0_inventory.md
+#
+# This example file is also sourced by flow/scripts/utils/tcl_lint.tcl during
+# local offline Tcl syntax/variable validation.
+# =============================================================================
+
+set SAED32_ROOT "/cad/kits/synopsys/SAED32_EDK"
+set PNR_TOOL_RECOMMENDED "icc2"
+
+# Chosen signoff corners (confirmed on Day 0)
+set SAED32_CORNER_SS "ss0p95v125c"
+set SAED32_CORNER_FF "ff1p16vn40c"
+set SAED32_CORNER_TT "tt1p05v25c"
+
+# Chosen SRAM macro (Decision D1: 2x SRAM1RW512x32 per logical 64-bit buffer)
+set SAED32_SRAM_MACRO "SRAM1RW512x32"
+
+# Standard-cell Synopsys .db libraries (NLDM; swap db_nldm -> db_ccs if desired)
+set SAED32_RVT_DB_SS "${SAED32_ROOT}/lib/stdcell_rvt/db_nldm/saed32rvt_${SAED32_CORNER_SS}.db"
+set SAED32_RVT_DB_FF "${SAED32_ROOT}/lib/stdcell_rvt/db_nldm/saed32rvt_${SAED32_CORNER_FF}.db"
+set SAED32_RVT_DB_TT "${SAED32_ROOT}/lib/stdcell_rvt/db_nldm/saed32rvt_${SAED32_CORNER_TT}.db"
+
+set SAED32_HVT_DB_SS "${SAED32_ROOT}/lib/stdcell_hvt/db_nldm/saed32hvt_${SAED32_CORNER_SS}.db"
+set SAED32_HVT_DB_FF "${SAED32_ROOT}/lib/stdcell_hvt/db_nldm/saed32hvt_${SAED32_CORNER_FF}.db"
+set SAED32_HVT_DB_TT "${SAED32_ROOT}/lib/stdcell_hvt/db_nldm/saed32hvt_${SAED32_CORNER_TT}.db"
+
+set SAED32_LVT_DB_SS "${SAED32_ROOT}/lib/stdcell_lvt/db_nldm/saed32lvt_${SAED32_CORNER_SS}.db"
+set SAED32_LVT_DB_FF "${SAED32_ROOT}/lib/stdcell_lvt/db_nldm/saed32lvt_${SAED32_CORNER_FF}.db"
+set SAED32_LVT_DB_TT "${SAED32_ROOT}/lib/stdcell_lvt/db_nldm/saed32lvt_${SAED32_CORNER_TT}.db"
+
+# SRAM Synopsys .db libraries
+set SAED32_SRAM_DB_SS "${SAED32_ROOT}/lib/sram/db_nldm/saed32sram_${SAED32_CORNER_SS}.db"
+set SAED32_SRAM_DB_FF "${SAED32_ROOT}/lib/sram/db_nldm/saed32sram_${SAED32_CORNER_FF}.db"
+set SAED32_SRAM_DB_TT "${SAED32_ROOT}/lib/sram/db_nldm/saed32sram_${SAED32_CORNER_TT}.db"
+
+# Liberty .lib libraries (used by Innovus MMMC)
+set SAED32_RVT_LIB_SS "${SAED32_ROOT}/lib/stdcell_rvt/db_nldm/saed32rvt_${SAED32_CORNER_SS}.lib"
+set SAED32_RVT_LIB_FF "${SAED32_ROOT}/lib/stdcell_rvt/db_nldm/saed32rvt_${SAED32_CORNER_FF}.lib"
+set SAED32_RVT_LIB_TT "${SAED32_ROOT}/lib/stdcell_rvt/db_nldm/saed32rvt_${SAED32_CORNER_TT}.lib"
+
+set SAED32_HVT_LIB_SS "${SAED32_ROOT}/lib/stdcell_hvt/db_nldm/saed32hvt_${SAED32_CORNER_SS}.lib"
+set SAED32_HVT_LIB_FF "${SAED32_ROOT}/lib/stdcell_hvt/db_nldm/saed32hvt_${SAED32_CORNER_FF}.lib"
+set SAED32_HVT_LIB_TT "${SAED32_ROOT}/lib/stdcell_hvt/db_nldm/saed32hvt_${SAED32_CORNER_TT}.lib"
+
+set SAED32_LVT_LIB_SS "${SAED32_ROOT}/lib/stdcell_lvt/db_nldm/saed32lvt_${SAED32_CORNER_SS}.lib"
+set SAED32_LVT_LIB_FF "${SAED32_ROOT}/lib/stdcell_lvt/db_nldm/saed32lvt_${SAED32_CORNER_FF}.lib"
+set SAED32_LVT_LIB_TT "${SAED32_ROOT}/lib/stdcell_lvt/db_nldm/saed32lvt_${SAED32_CORNER_TT}.lib"
+
+set SAED32_SRAM_LIB_SS "${SAED32_ROOT}/lib/sram/db_nldm/saed32sram_${SAED32_CORNER_SS}.lib"
+set SAED32_SRAM_LIB_FF "${SAED32_ROOT}/lib/sram/db_nldm/saed32sram_${SAED32_CORNER_FF}.lib"
+set SAED32_SRAM_LIB_TT "${SAED32_ROOT}/lib/sram/db_nldm/saed32sram_${SAED32_CORNER_TT}.lib"
+
+# ICC2 NDM reference libraries
+set SAED32_RVT_NDM  "${SAED32_ROOT}/lib/stdcell_rvt/ndm/saed32rvt_c.ndm"
+set SAED32_HVT_NDM  "${SAED32_ROOT}/lib/stdcell_hvt/ndm/saed32hvt_c.ndm"
+set SAED32_LVT_NDM  "${SAED32_ROOT}/lib/stdcell_lvt/ndm/saed32lvt_c.ndm"
+set SAED32_SRAM_NDM "${SAED32_ROOT}/lib/sram/ndm/saed32sram_c.ndm"
+
+# Physical LEF files (Innovus / fallback)
+set SAED32_TECH_LEF "" ;# Often absent in stock SAED32 EDK; detected on Day 0
+set SAED32_RVT_LEF  "${SAED32_ROOT}/lib/stdcell_rvt/lef/saed32nm_rvt_1p9m.lef"
+set SAED32_HVT_LEF  "${SAED32_ROOT}/lib/stdcell_hvt/lef/saed32nm_hvt_1p9m.lef"
+set SAED32_LVT_LEF  "${SAED32_ROOT}/lib/stdcell_lvt/lef/saed32nm_lvt_1p9m.lef"
+set SAED32_SRAM_LEF "${SAED32_ROOT}/lib/sram/lef/saed32sram.lef"
+set SAED32_SITE_NAME "unit"
+
+# Synopsys Technology / Extraction / Antenna / GDS Map
+set SAED32_TECH_TF       "${SAED32_ROOT}/tech/milkyway/saed32nm_1p9m_mw.tf"
+set SAED32_TLUP_CMAX     "${SAED32_ROOT}/tech/star_rcxt/saed32nm_1p9m_Cmax.tluplus"
+set SAED32_TLUP_CMIN     "${SAED32_ROOT}/tech/star_rcxt/saed32nm_1p9m_Cmin.tluplus"
+set SAED32_TLUP_NOM      "${SAED32_ROOT}/tech/star_rcxt/saed32nm_1p9m_nominal.tluplus"
+set SAED32_TLUP_MAP      "${SAED32_ROOT}/tech/star_rcxt/saed32nm_tf_itf_tluplus.map"
+set SAED32_ANTENNA_TCL   "${SAED32_ROOT}/tech/milkyway/saed32nm_ant_1p9m.tcl"
+set SAED32_GDSOUT_MAP    "${SAED32_ROOT}/tech/milkyway/saed32nm_1p9m_gdsout_mw.map"
+
+# Cadence extraction collateral (optional; often absent in stock SAED32 EDK)
+set SAED32_CAP_CMAX      ""
+set SAED32_CAP_CMIN      ""
+set SAED32_QRC_TECH      ""
+set SAED32_CADENCE_GDS_MAP ""
+
+# Reference GDSII files for merge before signoff DRC/LVS
+set SAED32_RVT_GDS       "${SAED32_ROOT}/lib/stdcell_rvt/gds/saed32nm_rvt_oa.gds"
+set SAED32_HVT_GDS       "${SAED32_ROOT}/lib/stdcell_hvt/gds/saed32nm_hvt_oa.gds"
+set SAED32_LVT_GDS       "${SAED32_ROOT}/lib/stdcell_lvt/gds/saed32nm_lvt_oa.gds"
+set SAED32_SRAM_GDS      "${SAED32_ROOT}/lib/sram/gds/saed32sram.gds"
+
+# Physical Verification runsets
+set SAED32_ICV_DRC_RS    "${SAED32_ROOT}/tech/icv_drc/saed32nm_1p9m_drc_rules.rs"
+set SAED32_ICV_LVS_RS    "" ;# Often absent in stock EDK; use ICC2 check_lvs fallback
+set SAED32_CALIBRE_DRC   ""
+set SAED32_CALIBRE_LVS   ""
+
+# Verilog behavioral simulation models (for VCS RTL/GLS)
+set SAED32_RVT_V         "${SAED32_ROOT}/lib/stdcell_rvt/verilog/saed32nm.v"
+set SAED32_HVT_V         "${SAED32_ROOT}/lib/stdcell_hvt/verilog/saed32nm_hvt.v"
+set SAED32_LVT_V         "${SAED32_ROOT}/lib/stdcell_lvt/verilog/saed32nm_lvt.v"
+set SAED32_SRAM_V        "${SAED32_ROOT}/lib/sram/verilog/saed32sram.v"
+
+# Reference cell names (confirmed on Day 0)
+set SAED32_DRIVE_CELL    "NBUFFX4_RVT"
+set SAED32_DRIVE_PIN     "Y"
+set SAED32_ICG_CELLS     [list CGLPPRX2_RVT CGLPPRX8_RVT]
+set SAED32_CLK_BUFS      [list NBUFFX2_RVT NBUFFX4_RVT NBUFFX8_RVT NBUFFX16_RVT]
+set SAED32_CLK_INVS      [list INVX2_RVT INVX4_RVT INVX8_RVT INVX16_RVT]
+set SAED32_FILLER_CELLS  [list SHFILL128_RVT SHFILL64_RVT SHFILL3_RVT SHFILL2_RVT SHFILL1_RVT]
+set SAED32_TIE_CELLS     [list TIEH_RVT TIEL_RVT]

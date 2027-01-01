@@ -1,0 +1,21 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 12
+cover: mode cover
+cover: depth 24
+
+[engines]
+smtbmc yices
+
+[script]
+read -formal axi4_lite_csr.sv
+read -formal axi4_lite_csr_formal.sv
+prep -top axi4_lite_csr_formal
+
+[files]
+../../rtl/axi/axi4_lite_csr.sv
+axi4_lite_csr_formal.sv

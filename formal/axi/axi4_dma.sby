@@ -1,0 +1,21 @@
+[tasks]
+bmc
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+cover: mode cover
+cover: depth 24
+
+[engines]
+smtbmc yices
+
+[script]
+read -formal axi4_dma.sv
+read -formal axi4_dma_formal.sv
+prep -top axi4_dma_formal
+
+[files]
+../../rtl/axi/axi4_dma.sv
+axi4_dma_formal.sv

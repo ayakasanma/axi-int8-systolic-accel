@@ -1,0 +1,23 @@
+[tasks]
+prove
+cover
+
+[options]
+multiclock on
+prove: mode prove
+prove: depth 15
+cover: mode cover
+cover: depth 45
+
+[engines]
+smtbmc yices
+
+[script]
+read_slang --top async_fifo_formal -DFORMAL sync_2ff.sv rst_sync.sv async_fifo.sv async_fifo_formal.sv
+prep -top async_fifo_formal
+
+[files]
+../../rtl/cdc/sync_2ff.sv
+../../rtl/cdc/rst_sync.sv
+../../rtl/cdc/async_fifo.sv
+async_fifo_formal.sv

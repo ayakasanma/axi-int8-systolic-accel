@@ -1,0 +1,39 @@
+// =============================================================================
+// flow/sim/cdc_notiming.opt
+// VCS +optconfigfile scoped timing-check suppression for SDF Gate-Level Sim.
+//
+// WHY SCOPED `noTiming` (NEVER global `+notimingcheck`):
+//   In a dual-clock design (aclk <-> core_clk), asynchronous edges legitimately
+//   violate setup/hold on the FIRST stage of every 2-FF synchronizer (`meta_q`,
+//   `rst_meta_q`). In SDF GLS, standard-cell flip-flop models drive `X` on Q
+//   when a notifier triggers, corrupting downstream logic even though the RTL
+//   synchronizer is architecturally safe.
+//
+//   We therefore suppress timing checks ONLY on the first-stage metastability
+//   flops listed below, while keeping FULL setup/hold/recovery/removal checks
+//   active on 100% of synchronous flops in both aclk and core_clk domains!
+//
+// Note: Adjust the top TB instance prefix `tb_tpu_gls.u_dut` if your GLS
+// testbench uses a different hierarchy path.
+// =============================================================================
+
+// Reset synchronizers (async assert; first stage resolves metastability)
+instance { tb_tpu_gls.u_dut.u_rst_sync_bus.rst_meta_q*  } { noTiming; }
+instance { tb_tpu_gls.u_dut.u_rst_sync_core.rst_meta_q* } { noTiming; }
+
+// Config CDC toggle synchronizers (aclk <-> core_clk)
+instance { tb_tpu_gls.u_dut.u_cfg_cdc.u_req_sync.meta_q* } { noTiming; }
+instance { tb_tpu_gls.u_dut.u_cfg_cdc.u_ack_sync.meta_q* } { noTiming; }
+
+// Done + perf CDC toggle synchronizers (core_clk <-> aclk)
+instance { tb_tpu_gls.u_dut.u_done_cdc.u_req_sync.meta_q* } { noTiming; }
+instance { tb_tpu_gls.u_dut.u_done_cdc.u_ack_sync.meta_q* } { noTiming; }
+
+// Gray-code Async FIFO pointer synchronizers (IN & OUT FIFOs)
+instance { tb_tpu_gls.u_dut.u_in_fifo.u_sync_w2r.meta_q*  } { noTiming; }
+instance { tb_tpu_gls.u_dut.u_in_fifo.u_sync_r2w.meta_q*  } { noTiming; }
+instance { tb_tpu_gls.u_dut.u_out_fifo.u_sync_w2r.meta_q* } { noTiming; }
+instance { tb_tpu_gls.u_dut.u_out_fifo.u_sync_r2w.meta_q* } { noTiming; }
+
+// Single-bit core_busy status synchronizer (core_clk -> aclk)
+instance { tb_tpu_gls.u_dut.u_core_busy_sync.meta_q* } { noTiming; }
